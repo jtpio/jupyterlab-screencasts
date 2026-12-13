@@ -3,7 +3,7 @@
 Short, captioned demos for the JupyterLab documentation, recorded with
 [Autokast](https://github.com/jtpio/autokast) and [Playwright](https://playwright.dev/).
 
-[Browse the 4.7 recordings](media/4.7) · [Recording guide](RECORDING.md)
+[Watch the screencasts](https://jtp.io/jupyterlab-screencasts/) · [Recording guide](RECORDING.md)
 
 After [setup](RECORDING.md#setup), run `python record.py open-file` to update one demo.
 Edit its [scene](scenes) to change the actions or captions. The recorder writes the
