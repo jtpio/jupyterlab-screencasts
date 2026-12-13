@@ -2,7 +2,7 @@
 import { strict as assert } from 'node:assert';
 import type { Cast } from 'autokast';
 import type { Page } from 'playwright';
-import { type Scene, camera } from '../common.ts';
+import { type Scene, camera, follow } from '../common.ts';
 
 const file = (page: Page, name: string) =>
   page.locator('.jp-DirListing-itemText').filter({ hasText: name });
@@ -72,7 +72,7 @@ export default [
     async run(cast) {
       const { page } = cast;
       cast.marker('Click + to open a Launcher.');
-      await zoom(cast, 400, 245, 1.4);
+      await cast.zoomTo({ x: 400, y: 245 }, follow);
       await cast.click(page.locator('.jp-FileBrowser-toolbar [data-command="launcher:create"]'), { duration: 690 });
       const python = consoleCard(page);
       await python.waitFor();
@@ -126,7 +126,7 @@ export default [
     async run(cast) {
       const { page } = cast;
       cast.marker('Right-click in the console.');
-      await zoom(cast, 585, 272, 1.56);
+      await cast.zoomTo({ x: 585, y: 272 }, follow);
       await cast.rightClick({ x: 516, y: 348 }, { duration: 540 });
       const clear = menu(page, /^Clear Console Cells$/);
       await clear.waitFor();
@@ -152,7 +152,7 @@ export default [
     async run(cast) {
       const { page } = cast;
       cast.marker('Right-click inside the Python file.');
-      await zoom(cast, 548, 211, 1.64);
+      await cast.zoomTo({ x: 548, y: 211 }, follow);
       const code = editor(page).locator('.cm-line').filter({ hasText: 'total =' });
       await cast.rightClick(code, { position: { x: 0.255, y: 0.5 }, duration: 620 });
       const create = menu(page, /^Create Console for Editor/);
@@ -184,7 +184,7 @@ export default [
       const { page } = cast;
       const lines = editor(page).locator('.cm-line');
       cast.marker('Click the baskets line and press Shift+Enter to run it.');
-      await zoom(cast, 542, 186, 1.65);
+      await cast.zoomTo({ x: 542, y: 186 }, follow);
       await cast.click(lines.filter({ hasText: baskets }), { position: { x: 0.14, y: 0.5 }, duration: 680 });
       await cast.wait(410);
       await cast.press('Shift+Enter');
@@ -203,7 +203,7 @@ export default [
       await cast.press('Shift+Enter');
       const result = output(page, '60 apples');
       await result.waitFor();
-      await zoom(cast, 553, 521, 1.57);
+      await zoom(cast, 800, 525, 1.36);
       await cast.spotlight(result, { padding: 5, duration: 1100, wait: true });
       await back(cast);
     }
@@ -215,7 +215,7 @@ export default [
       const { page } = cast;
       const code = editor(page).locator('.cm-line').filter({ hasText: 'glasses =' });
       cast.marker('Click inside the Python block. Select no text.');
-      await zoom(cast, 552, 152, 1.72);
+      await cast.zoomTo({ x: 552, y: 152 }, follow);
       await cast.click(code, { duration: 700, position: { x: 0.093, y: 0.5 } });
       await cast.moveTo({ x: 679, y: 207 }, { duration: 390 });
       assert.equal(await page.evaluate(() => getSelection()?.isCollapsed), true);
@@ -230,7 +230,7 @@ export default [
       await cast.wait(680);
 
       cast.marker('The console shows all three lines and their result.');
-      await zoom(cast, 580, 532, 1.55);
+      await zoom(cast, 800, 525, 1.36);
       await cast.spotlight(result, { duration: 1100, padding: 5, wait: true });
       await back(cast);
     }
@@ -278,7 +278,7 @@ export default [
     async run(cast) {
       const { page } = cast;
       cast.marker('Choose File, then New Console for Notebook to share the running kernel.');
-      await zoom(cast, 354, 199, 1.46);
+      await cast.zoomTo({ x: 354, y: 199 }, follow);
       await cast.click(page.getByRole('menuitem', { name: 'File', exact: true }), { duration: 730 });
       const create = menu(page, /^New Console for Notebook$/);
       await cast.hover(create, { duration: 620, hold: 430 });
@@ -291,7 +291,7 @@ export default [
       const activity = menu(page, /^Show All Kernel Activity$/);
       await cast.hover(activity, { duration: 450, hold: 540 });
       if (await activity.getAttribute('aria-checked') === 'true') {
-        await cast.press('Escape');
+        await page.keyboard.press('Escape');
       } else {
         await cast.click(activity);
         // Only this example notebook and its attached console use this local kernel.

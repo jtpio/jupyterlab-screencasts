@@ -3,6 +3,7 @@
 ## Setup
 
 Use Linux with Python 3.12, Node.js 24 and FFmpeg with libx264 and ffprobe.
+Install Inter (`sudo apt install fonts-inter` on Ubuntu) for Autokast's keycaps.
 Run these commands from the repository root.
 
 ```sh
@@ -44,7 +45,10 @@ name and a title. Use `setup` for preparation and `run` for the recorded
 actions. Keep the interaction continuous so viewers can follow each step.
 Write at least two `cast.marker(...)` instructions in time order.
 They become the captions. Shared cursor, zoom and keyboard settings live in
-[common.ts](common.ts).
+[common.ts](common.ts). Use `cast.press()` for a key the viewer needs to
+repeat, and `page.keyboard.press()` for incidental input. Use `follow` for
+a moving pointer and a fixed zoom when the viewer needs to read a result
+or watch two panes at once.
 
 ## Record a release
 

@@ -1,5 +1,5 @@
 import { strict as assert } from 'node:assert';
-import { type Scene, camera } from '../common.ts';
+import { type Scene, camera, follow, newLine } from '../common.ts';
 import type { Page } from 'playwright';
 
 const file = (page: Page) =>
@@ -30,7 +30,7 @@ export default [{
 
     // Keep both levels of the context menu in one shot.
     cast.marker("With the preview open, right-click README.md and choose Open With → Editor.");
-    await cast.zoomTo(file(page), { ...camera, scale: 1.8, follow: 'off' });
+    await cast.zoomTo(file(page), follow);
     await cast.rightClick(file(page), { duration: 580, position: { x: 0.45, y: 0.5 } });
     await cast.hover(openWith(page), { position: { x: 0.80, y: 0.5 }, duration: 600, hold: 420 });
     const choose = page.getByRole('menuitem', { name: 'Editor', exact: true });
@@ -60,9 +60,9 @@ export default [{
     await cast.zoomTo({ x: (left.x + right.x + right.width) / 2 - 12, y: line.y + 75 },
       { ...camera, scale: 1.32, follow: 'off' });
     await cast.click(intro, { position: { x: 0.88, y: 0.5 }, duration: 640 });
-    await cast.press('End');
-    await cast.press('Enter');
-    await cast.press('Enter');
+    await newLine(cast);
+    await page.keyboard.press('Enter');
+    await cast.wait(150);
     await cast.type('* ' + message);
     const item = view.getByRole('listitem').filter({ hasText: message });
     await item.waitFor({ state: 'visible', timeout: 5000 });

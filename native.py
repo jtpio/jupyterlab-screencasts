@@ -69,6 +69,11 @@ def capture(session, command):
     data = json.loads(path.read_text())
     first = next(e["t"] for e in data["events"] if e["type"] == "marker")
     origin = float((root / "start").read_text()) - first
+    down = root / "picker-down"
+    if down.exists():
+        data["events"].append({"type": "key", "kind": "shortcut", "key": "ArrowDown",
+                               "t": round(float(down.read_text()) - origin, 2)})
+        data["events"].sort(key=lambda event: event["t"])
     for frame in frames:
         frame["t"] = max(0, round(frame["t"] - origin, 2))
     frames[0]["t"] = 0

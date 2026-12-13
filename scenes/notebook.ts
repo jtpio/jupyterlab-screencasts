@@ -1,7 +1,7 @@
 /** The Notebooks page, using four small notebooks and a local chart helper. */
 import { strict as assert } from 'node:assert';
 import type { Locator, Page } from 'playwright';
-import { type Scene, camera } from '../common.ts';
+import { type Scene, camera, follow } from '../common.ts';
 
 const notebooks = (page: Page) => page.locator('.jp-Notebook:visible');
 const code = (page: Page) => notebooks(page).locator('.jp-CodeCell');
@@ -61,7 +61,7 @@ export default [
       const mean = suggestions.locator('[data-value="mean"]');
 
       cast.marker('Type part of a name in a code cell.');
-      await cast.zoomTo({ x: 582, y: 320 }, { ...camera, scale: 1.68, follow: 'off' });
+      await cast.zoomTo({ x: 582, y: 320 }, { ...camera, scale: 1.68, follow: 'off', wait: false });
       await cast.click(editor(cell), { position: { x: 0.1, y: 0.5 }, duration: 540 });
       await cast.moveTo({ x: 733, y: 364 }, { duration: 330 });
       await cast.type('stats.m');
@@ -135,7 +135,7 @@ export default [
       const area = first.locator('.jp-OutputArea');
       const last = code(page).last();
       cast.marker('Right-click a cell with a long output.');
-      await cast.zoomTo({ x: 655, y: 338 }, { ...camera, scale: 1.4, follow: 'off' });
+      await cast.zoomTo({ x: 655, y: 338 }, follow);
       await cast.rightClick(editor(first), { duration: 650, position: { x: 0.22, y: 0.5 } });
       const scrolling = menuItem(page, 'Enable Scrolling for Outputs');
       await scrolling.waitFor();
@@ -180,7 +180,7 @@ export default [
       const console = page.locator('.jp-CodeConsole');
       const original = await code(page).locator('.cm-content').allTextContents();
       cast.marker('Right-click the notebook tab.');
-      await cast.zoomTo({ x: 445, y: 145 }, { ...camera, scale: 1.65, follow: 'off' });
+      await cast.zoomTo({ x: 445, y: 145 }, follow);
       await cast.rightClick(title, { duration: 720 });
       const command = menuItem(page, 'New Console for Notebook');
       await cast.hover(command, { duration: 580, hold: 660 });
@@ -219,7 +219,7 @@ export default [
       const linked = page.locator('.jp-LinkedOutputView img');
       const original = await chartSource(chart);
       cast.marker('Right-click the cell that produces the chart.');
-      await cast.zoomTo({ x: 405, y: 306 }, { ...camera, scale: 1.53, follow: 'off' });
+      await cast.zoomTo({ x: 405, y: 306 }, follow);
       await cast.rightClick(editor(cell), { position: { x: 0.19, y: 0.5 }, duration: 670 });
       const command = menuItem(page, 'Create New View for Cell Output');
       await cast.hover(command, { duration: 600, hold: 650 });
@@ -322,7 +322,7 @@ export default [
       const original = await chartSource(left.nth(1).locator(image));
 
       cast.marker('Right-click the tab and choose New View for Notebook.');
-      await cast.zoomTo({ x: 450, y: 180 }, { ...camera, scale: 1.6, follow: 'off' });
+      await cast.zoomTo({ x: 450, y: 180 }, follow);
       await cast.rightClick(title, { duration: 720 });
       const command = menuItem(page, 'New View for Notebook');
       await cast.hover(command, { duration: 700, hold: 680 });

@@ -45,7 +45,7 @@ jobs:
           npm ci
           npx playwright install --with-deps chromium
           sudo apt-get update
-          packages=(ffmpeg fonts-dejavu-core fonts-liberation)
+          packages=(ffmpeg fonts-dejavu-core fonts-inter fonts-liberation)
           for scene in $(node entry.ts | jq -r '.[] | select(.desktop) | .name'); do
             if [[ "$CLIPS" == all || " $CLIPS " == *" $scene "* ]]; then
               packages+=(xvfb xauth xdotool xfwm4 dbus-daemon)

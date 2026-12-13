@@ -1,7 +1,7 @@
 /** The JupyterLab interface. Use real tab positions so drag targets follow the layout. */
 import { strict as assert } from 'node:assert';
 import type { Page } from 'playwright';
-import { type Scene, camera } from '../common.ts';
+import { type Scene, camera, follow } from '../common.ts';
 import { chooseOption } from '../native.ts';
 
 const file = (page: Page, name: string) =>
@@ -65,7 +65,7 @@ export default [
       const browser = sidebar(page);
       const listed = file(page, 'weather.py');
       cast.marker('Click the active File Browser tab to hide the sidebar.');
-      await cast.zoomTo(browser, { ...camera, scale: 1.5, follow: 'off' });
+      await cast.zoomTo(browser, follow);
       await cast.click(browser, { duration: 720 });
       await listed.waitFor({ state: 'hidden' });
       await cast.wait(800);
@@ -93,7 +93,7 @@ export default [
       const { page } = cast;
       const tab = codeTab(page);
       cast.marker('Locate the tab you want to move.');
-      await cast.zoomTo(tab, { ...camera, scale: 1.55, follow: 'off' });
+      await cast.zoomTo(tab, follow);
       await cast.hover(tab, { position: { x: 0.28, y: 0.5 }, duration: 580, hold: 340 });
       await cast.zoomOut({ ...camera, wait: true });
       cast.marker('Drag the tab to the right edge to split the work area.');
@@ -128,7 +128,7 @@ export default [
         await cast.hover(appearance, { position: { x: 0.92, y: 0.5 }, duration: 400, hold: 370 });
       };
       cast.marker('Open View and hover over Appearance.');
-      await cast.zoomTo({ x: 400, y: 130 }, { ...camera, scale: 1.48, follow: 'off' });
+      await cast.zoomTo({ x: 400, y: 130 }, follow);
       await showAppearance();
       cast.marker('Choose Simple Interface to show only the active document.');
       const simple = item(page, 'Simple Interface');
@@ -153,11 +153,11 @@ export default [
     async run(cast) {
       const { page } = cast;
       cast.marker('Right-click a tab to see commands for its document.');
-      await cast.zoomTo({ x: 620, y: 228 }, { ...camera, scale: 1.48, follow: 'off' });
+      await cast.zoomTo({ x: 620, y: 228 }, follow);
       await cast.rightClick(codeTab(page), { position: { x: 0.3, y: 0.5 }, duration: 660 });
       await item(page, 'Close Tab').first().waitFor();
       await cast.wait(1100);
-      await cast.press('Escape');
+      await page.keyboard.press('Escape');
       cast.marker('Right-click to see editor commands.');
       const line = editor(page).locator('.cm-line').filter({ hasText: 'temperatures =' });
       await cast.rightClick(line, { position: { x: 0.08, y: 0.5 }, duration: 640 });
@@ -189,7 +189,7 @@ export default [
       await cast.wait(470);
       cast.marker('The last line shows a shortcut.');
       await cast.spotlight(hint, { padding: 3, radius: 5, duration: 1480, wait: true });
-      await cast.press('Escape');
+      await page.keyboard.press('Escape');
       await hint.waitFor({ state: 'hidden' });
       cast.marker('Hold Shift and right-click the same tab.');
       await cast.caption('Hold **Shift** and right-click', { duration: 2110 });
@@ -222,7 +222,7 @@ export default [
     async run(cast) {
       const { page } = cast;
       cast.marker('Open the Settings menu and choose Settings Editor.');
-      await cast.zoomTo({ x: 398, y: 205 }, { ...camera, scale: 1.48, follow: 'off' });
+      await cast.zoomTo({ x: 398, y: 205 }, { ...follow, scale: 1.48 });
       await cast.click(menu(page, 'Settings'), { duration: 540 });
       const settings = item(page, 'Settings Editor');
       await cast.hover(settings, { duration: 650, hold: 450 });
@@ -291,7 +291,8 @@ export default [
       const numbers = editor(page).locator('.cm-lineNumbers');
       await numbers.waitFor();
       await cast.zoomTo({ x: 180, y: 145 }, { ...camera, scale: 1.58, follow: 'off' });
-      await cast.wait(390);
+      // Move off the tab so its tooltip doesn't appear over the editor.
+      await cast.moveTo({ x: 650, y: 135 }, { duration: 390 });
       await cast.press('Control+Alt+l');
       await numbers.waitFor({ state: 'hidden' });
       await cast.wait(610);

@@ -1,7 +1,7 @@
 import { strict as assert } from 'node:assert';
 import type { Cast } from 'autokast';
 import type { Page } from 'playwright';
-import { type Scene, camera } from '../common.ts';
+import { type Scene, camera, follow, newLine } from '../common.ts';
 
 const row = (page: Page, name: string) =>
   page.locator('.jp-DirListing').getByText(name, { exact: true });
@@ -20,13 +20,11 @@ async function addTitle(cast: Cast) {
   await editor.waitFor();
   await tab(page, 'untitled.txt').waitFor();
   await row(page, 'untitled.txt').waitFor();
-  await cast.zoomTo({ x: 440, y: 120 }, focus);
   cast.marker('Type a heading in the new text file.');
   await cast.click(editor.locator('.cm-line').first(), { position: { x: 0.13, y: 0.5 }, duration: 540 });
   await cast.type('Summer field notes');
   assert.equal((await editor.innerText()).trim(), 'Summer field notes');
   await cast.wait(700);
-  await cast.zoomOut({ ...camera, wait: true });
 }
 
 export default [
@@ -36,7 +34,7 @@ export default [
       const { page } = cast;
       cast.marker('Double-click notes.txt in the file browser.');
       const notes = row(page, 'notes.txt');
-      await cast.zoomTo(notes, focus);
+      await cast.zoomTo(notes, follow);
       await cast.hover(notes, { duration: 700, hold: 300 });
       await cast.dblclick(notes);
       const line = text(page).locator('.cm-line').filter({ hasText: 'River Walk' });
@@ -44,8 +42,7 @@ export default [
       cast.marker('Click a line to start editing.');
       await cast.zoomTo({ x: 492, y: 156 }, { ...focus, scale: 2 });
       await cast.click(line, { position: { x: 0.21, y: 0.5 }, duration: 610 });
-      await cast.press('End');
-      await cast.press('Enter');
+      await newLine(cast);
       cast.marker('Add another observation and save with Ctrl+S.');
       await cast.type('Park Road     11 trees');
       await cast.wait(480);
@@ -63,12 +60,10 @@ export default [
       const { page } = cast;
       const plus = page.locator('.jp-FileBrowser').getByRole('button', { name: /^New Launcher/ });
       cast.marker('Click the plus button to open a Launcher.');
-      await cast.zoomTo(plus, focus);
       await cast.click(plus, { duration: 680 });
       await cast.wait(420);
       const card = page.locator('.jp-LauncherCard:visible').filter({ hasText: 'Text File' });
       cast.marker('Choose Text File under Other.');
-      await cast.zoomTo(card, { ...focus, scale: 1.5 });
       await cast.hover(card, { duration: 800, hold: 430 });
       await cast.click(card);
       await addTitle(cast);
@@ -80,7 +75,6 @@ export default [
       const { page } = cast;
       cast.marker('Open the File menu and point to New.');
       const menu = page.locator('.lm-MenuBar-item').filter({ hasText: /^File$/ });
-      await cast.zoomTo(menu, focus);
       await cast.click(menu, { duration: 730 });
       const create = page.locator('.lm-Menu-item').filter({ hasText: /^New$/ });
       // Enter the submenu vertically first so the pointer stays clear of Edit.
@@ -102,7 +96,7 @@ export default [
       const { page } = cast;
       cast.marker('Right-click notes.txt and choose Rename.');
       const notes = row(page, 'notes.txt');
-      await cast.zoomTo(notes, focus);
+      await cast.zoomTo(notes, follow);
       await cast.rightClick(notes, { duration: 660 });
       const rename = page.getByRole('menuitem', { name: /^Rename/ });
       await cast.hover(rename, { duration: 750, hold: 450 });

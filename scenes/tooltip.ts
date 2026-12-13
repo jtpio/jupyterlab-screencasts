@@ -31,7 +31,7 @@ export default [{
     const tip = page.locator('.jp-Tooltip');
     cast.marker("Click inside plt.scatter in the plotting cell.");
     await cast.wait(400);
-    await cast.zoomTo({ x: 519, y: 480 }, { ...camera, scale: 1.48, follow: 'off' });
+    await cast.zoomTo({ x: 519, y: 480 }, { ...camera, scale: 1.48, follow: 'off', wait: false });
     await cast.click(cell.getByText('scatter', { exact: true }), { duration: 680 });
     // Park the enlarged text cursor clear of the function and the signature.
     const box = await cell.boundingBox();

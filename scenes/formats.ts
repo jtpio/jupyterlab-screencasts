@@ -1,7 +1,7 @@
 import { strict as assert } from 'node:assert';
 import type { Cast } from 'autokast';
 import type { Locator, Page } from 'playwright';
-import { type Scene, camera } from '../common.ts';
+import { type Scene, camera, follow, newLine } from '../common.ts';
 import { chooseOption } from '../native.ts';
 
 const file = (page: Page, name: string) =>
@@ -14,7 +14,7 @@ const chartFile = 'canopy.vl.json';
 
 async function openFile(cast: Cast, name: string) {
   const item = file(cast.page, name);
-  await cast.zoomTo(item, { ...camera, scale: 1.8, follow: 'off' });
+  await cast.zoomTo(item, follow);
   await cast.dblclick(item, { position: { x: 0.32, y: 0.5 }, duration: 730 });
   await dock(cast.page).getByRole('tab', { name, selected: true }).waitFor();
   await cast.wait(320);
@@ -26,7 +26,7 @@ async function openWith(cast: Cast, name: string, option = 'Editor') {
   const item = file(page, name);
   // The context menu for the bottom file opens upwards. Keep its header in view.
   const focus = name === 'trees.csv' ? { x: 355, y: 205 } : item;
-  await cast.zoomTo(focus, { ...camera, scale: 1.75, follow: 'off' });
+  await cast.zoomTo(focus, follow);
   await cast.rightClick(item, { position: { x: 0.32, y: 0.5 }, duration: 670 });
   await cast.hover(page.locator('.lm-Menu-item').filter({ hasText: /^Open With$/ }), { position: { x: 0.8, y: 0.5 }, duration: 580, hold: 390 });
   const choice = menu(page, option);
@@ -89,8 +89,7 @@ export default [
       const row = 'West;Elm St;13;9;8;30';
       await cast.zoomTo({ x: 550, y: 223 }, { ...camera, scale: 1.82, follow: 'off' });
       await cast.click(last, { duration: 620, position: { x: 0.34, y: 0.5 } });
-      await cast.press('End');
-      await cast.press('Enter');
+      await newLine(cast);
       await cast.type(row);
       assert((await area.innerText()).split('\n').includes(row));
       cast.marker('Press Ctrl+S to save the new row.');
@@ -160,8 +159,7 @@ export default [
       cast.marker('Add a new bullet under Field notes.');
       await cast.zoomTo({ x: 756, y: 233 }, { ...camera, scale: 1.28, follow: 'off' });
       await cast.click(target, { duration: 540, position: { x: 0.91, y: 0.5 } });
-      await cast.press('End');
-      await cast.press('Enter');
+      await newLine(cast);
       // Some editor settings automatically continue an existing list.
       const following = await target.evaluate(line => line.nextElementSibling?.textContent ?? '');
       if (!following.startsWith('- ')) await cast.type('- ');
@@ -186,7 +184,7 @@ export default [
       await button.waitFor();
       cast.marker('For a chart you trust, choose Render.');
       await cast.wait(900);
-      await cast.zoomTo({ x: 593, y: 180 }, { ...camera, scale: 1.64, follow: 'off' });
+      await cast.zoomTo({ x: 593, y: 180 }, { ...camera, scale: 1.64, follow: 'off', wait: false });
       await cast.click(button, { duration: 630 });
       await chart(page).waitFor();
       await cast.wait(740);
@@ -280,7 +278,7 @@ export default [
       assert.equal(await delimiter.inputValue(), ',');
       await cast.wait(550);
       cast.marker('Set the delimiter to a semicolon.');
-      await cast.zoomTo({ x: 585, y: 170 }, { ...camera, scale: 1.88, follow: 'off' });
+      await cast.zoomTo({ x: 585, y: 170 }, { ...camera, scale: 1.88, follow: 'off', wait: false });
       await chooseOption(cast, delimiter, ';');
       await cast.moveTo({ x: 355, y: 184 }, { duration: 400 });
       assert.equal(await delimiter.inputValue(), ';');
@@ -303,7 +301,7 @@ export default [
       await find.waitFor();
       assert(!((await dock(page).innerText()).includes('River Rd')));
       cast.marker('Enter “River” in the search box.');
-      await cast.zoomTo(find, { ...camera, scale: 1.6, follow: 'off' });
+      await cast.zoomTo(find, follow);
       await cast.click(find, { duration: 950 });
       await cast.moveTo({ x: 1050, y: 163 }, { duration: 290 });
       await cast.type('River');

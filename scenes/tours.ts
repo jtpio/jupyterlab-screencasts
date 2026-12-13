@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import type { Page } from 'playwright';
-import { type Scene, camera } from '../common.ts';
+import { type Scene, camera, follow } from '../common.ts';
 
 const row = (page: Page, name: string) => page.locator('.jp-DirListing').getByText(name, { exact: true });
 const code = (page: Page) => page.locator('.jp-Notebook .jp-CodeCell').first();
@@ -37,7 +37,7 @@ export default [
       const { page } = cast;
       const dock = page.locator('#jp-main-dock-panel');
       cast.marker('Open rain.csv in the file browser to inspect the data.');
-      await cast.zoomTo(row(page, 'rain.csv'), focus);
+      await cast.zoomTo(row(page, 'rain.csv'), follow);
       await cast.dblclick(row(page, 'rain.csv'), { duration: 720 });
       const grid = dock.locator('canvas:visible').first();
       await grid.waitFor();
@@ -104,12 +104,13 @@ export default [
       const output = code(page).getByText('Total: 42', { exact: true });
       await output.waitFor();
       assert.equal((await inspectPanel(page)).outputs, 1);
-      await cast.wait(600);
+      await cast.zoomOut({ ...camera, wait: true });
       await cast.caption('The code cell now has one output in its model.', { duration: 2550 });
       await cast.spotlight(output, { duration: 1450, padding: 6, wait: true });
       await cast.wait(900);
       cast.marker('Insert a cell, then undo the change to the cell list.');
       await cast.press('Escape');
+      await cast.wait(400);
       await cast.press('b');
       await page.locator('.jp-Notebook .jp-CodeCell').nth(1).waitFor();
       assert.equal((await inspectPanel(page)).types.length, 4);
@@ -120,8 +121,7 @@ export default [
         types: ['markdown', 'code', 'raw'], outputs: 1, sameModels: true
       });
       await cast.caption('Undo restores the original three cells.', { duration: 2100 });
-      await cast.zoomOut({ ...camera, wait: true });
-      await cast.wait(1150);
+      await cast.wait(1700);
     }
   }
 ] satisfies Scene[];

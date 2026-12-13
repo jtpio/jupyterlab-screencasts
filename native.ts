@@ -12,6 +12,14 @@ export function xdotool(...args: string[]) {
   return execFileSync('xdotool', args, { encoding: 'utf8', timeout: 5000 }).trim();
 }
 
+// The file picker receives X11 events outside Playwright. Keep the Down key on
+// Autokast's timeline so it uses the same keycap as a browser shortcut.
+export function selectNextFile() {
+  xdotool('key', 'Home');
+  writeFileSync(root + '/picker-down', String(Date.now()));
+  xdotool('key', 'Down');
+}
+
 export async function alignDesktop(page: Page) {
   // Put the viewport at the origin of the 2× display, excluding Chromium's toolbar.
   const id = xdotool('search', '--onlyvisible', '--class', 'chrom(e|ium)').split('\n')[0];
@@ -57,15 +65,15 @@ export async function chooseOption(cast: Cast, target: Locator, value: string) {
   assert(steps > 0 && steps <= 5, 'Expected a short list with the desired option below the current one');
   await cast.click(target, { duration: 740 });
   const isOpen = () => target.evaluate(node => node.matches(':open'));
-  if (!await isOpen()) await cast.press('Space');
+  if (!await isOpen()) await cast.page.keyboard.press('Space');
   await cast.wait(600);
   assert(await isOpen(), 'Chromium did not open the menu');
   for (let i = 0; i < steps; i++) {
-    await cast.press('ArrowDown');
-    await cast.wait(220);
+    await cast.page.keyboard.press('ArrowDown');
+    await cast.wait(350);
   }
   await cast.wait(590);
-  await cast.press('Enter');
+  await cast.page.keyboard.press('Enter');
   await cast.wait(400);
   assert.equal(await target.inputValue(), value);
 }

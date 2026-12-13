@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import type { Page } from 'playwright';
-import { type Scene, camera } from '../common.ts';
+import { type Scene, camera, follow } from '../common.ts';
 
 const launcher = (page: Page) =>
   page.locator('.jp-FileBrowser').getByRole('button', { name: /^New Launcher/ });
@@ -41,17 +41,16 @@ export default [
     async run(cast) {
       const { page } = cast;
       cast.marker('Click + to open a Launcher.');
-      await cast.zoomTo(launcher(page), focus);
+      await cast.zoomTo(launcher(page), follow);
       await cast.click(launcher(page), { duration: 700 });
       await card(page).waitFor();
       await cast.wait(420);
       cast.marker('Choose Terminal under Other.');
-      await cast.zoomTo(card(page), { ...focus, scale: 1.45 });
       await cast.hover(card(page), { duration: 650, hold: 420 });
       await cast.click(card(page));
       await terminal(page).waitFor();
+      await cast.wait(730);
       await cast.zoomTo({ x: 444, y: 170 }, focus);
-      await cast.wait(650);
       cast.marker('Run ls to see the files in the current folder.');
       await cast.type('ls', { delay: 145 });
       const screen = page.locator('.jp-Terminal:visible .xterm-screen');
@@ -73,12 +72,11 @@ export default [
     async run(cast) {
       const { page } = cast;
       cast.marker('Close the terminal tab. The shell keeps running.');
-      await cast.zoomTo({ x: 422, y: 143 }, focus);
+      await cast.zoomTo({ x: 422, y: 143 }, follow);
       await cast.wait(500);
       await cast.click(close(page), { duration: 640 });
       await card(page).waitFor();
       cast.marker('Open the Running panel in the left sidebar.');
-      await cast.zoomTo(running(page), focus);
       await cast.hover(running(page), { duration: 670, hold: 330 });
       await cast.click(running(page));
       const item = entries(page).first();
@@ -86,12 +84,13 @@ export default [
       assert.equal(await entries(page).count(), 1);
       await cast.zoomOut({ ...camera, wait: true });
       cast.marker('Select Terminal 1 to return to the same shell.');
-      await cast.zoomTo(item, focus);
+      await cast.zoomTo(item, follow);
       await cast.hover(item, { duration: 840, hold: 420 });
       await cast.click(item);
       await terminal(page).waitFor();
+      await cast.wait(740);
       await cast.zoomTo({ x: 422, y: 143 }, focus);
-      await cast.wait(1100);
+      await cast.wait(650);
       assert.equal(await entries(page).count(), 1);
       await cast.zoomOut({ ...camera, wait: true });
     }
@@ -103,7 +102,7 @@ export default [
       const { page } = cast;
       cast.marker('Find both terminals under Running.');
       const section = list(page);
-      await cast.zoomTo(section, { ...focus, scale: 2 });
+      await cast.zoomTo(section, follow);
       const first = entries(page).first();
       const other = await entries(page).last().innerText();
       await cast.hover(first, { duration: 740, hold: 450 });
@@ -127,7 +126,7 @@ export default [
       const section = list(page);
       const button = page.getByText('Shut Down All', { exact: true }).last();
       cast.marker('In the Terminals section, choose Shut Down All.');
-      await cast.zoomTo(section, { ...focus, scale: 2 });
+      await cast.zoomTo(section, follow);
       await cast.hover(button, { duration: 830, hold: 560 });
       await cast.click(button);
       const dialog = page.locator('.jp-Dialog-content');
@@ -138,7 +137,7 @@ export default [
       await cast.click(dialog.getByRole('button', { name: /Shut Down All/ }), { duration: 800 });
       await entries(page).first().waitFor({ state: 'detached' });
       cast.marker('The Terminals list is now empty.');
-      await cast.zoomTo(section, { ...focus, scale: 2 });
+      await cast.zoomTo(section, { ...focus, scale: 1.48 });
       await cast.wait(1150);
       await cast.zoomOut({ ...camera, wait: true });
     }

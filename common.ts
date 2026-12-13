@@ -12,7 +12,18 @@ export interface Scene {
 }
 
 // Pass the same duration to zoomTo and zoomOut so the capture waits match the render.
-export const camera = { duration: 450, easing: 'smooth' } as const;
+export const camera = { duration: 580, easing: 'smooth' } as const;
+// Start moving the pointer as the zoom begins. Keep separate fixed shots for results.
+export const follow = { ...camera, scale: 1.65, follow: 'cursor', wait: false } as const;
+
+// These keys only position the caret. Reserve cast.press() for visible instructions.
+export async function newLine(cast: Cast) {
+  await cast.page.keyboard.press('End');
+  await cast.wait(400);
+  await cast.page.keyboard.press('Enter');
+  await cast.wait(150);
+}
+
 const viewport = { width: 1280, height: 720 };
 
 export function screencast(scene: Scene) {
@@ -36,9 +47,12 @@ export function screencast(scene: Scene) {
     render: {
       size: viewport, fps: 30,
       frame: { padding: 0, shadow: false, radius: 0, chrome: 'none' },
-      cursor: { size: 2.15, hideAfter: 900, click: { type: 'ring', color: '#f37626' } },
-      zoom: camera,
-      keystrokes: { show: 'shortcuts', size: 1.25 },
+      cursor: { size: 2.15, motionBlur: 0.5, hideAfter: 900, click: { type: 'ring', color: '#f37626' } },
+      zoom: {
+        ...camera, follow: 'cursor', followSpeed: 1.65, motionBlur: 0.35,
+        auto: { scale: 1.65, hold: 780, mergeWindow: scene.name === 'text-menu' ? 4000 : 3500 }
+      },
+      keystrokes: { show: 'shortcuts', size: 2 },
       encode: { crf: 16, preset: 'medium' }
     },
     async setup({ page }) {
