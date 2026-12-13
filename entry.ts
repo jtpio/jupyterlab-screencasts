@@ -10,7 +10,7 @@ for (const file of readdirSync(new URL('./scenes/', import.meta.url)).sort()) {
   for (const scene of scenes) all.push({ ...scene, group });
 }
 if (!process.env.SCENE_GROUP) {
-  console.log(JSON.stringify(all.map(({ name, title, group }) => ({ name, title, group }))));
+  console.log(JSON.stringify(all.map(({ name, title, group, desktop }) => ({ name, title, group, desktop }))));
 }
 const match = all.find(s => s.name === process.env.SCENE_NAME);
 if (process.env.SCENE_GROUP && !match) throw new Error('No matching screencast');

@@ -2,6 +2,7 @@ import { strict as assert } from 'node:assert';
 import type { Cast } from 'autokast';
 import type { Locator, Page } from 'playwright';
 import { type Scene, camera } from '../common.ts';
+import { chooseOption } from '../native.ts';
 
 const file = (page: Page, name: string) =>
   page.locator('.jp-DirListing-itemText').filter({ hasText: name });
@@ -269,6 +270,7 @@ export default [
   },
   {
     name: 'view-csv', title: 'Choose a delimiter in the CSV viewer',
+    desktop: true,
     async run(cast) {
       const { page } = cast;
       cast.marker('Double-click trees.csv to open the data grid.');
@@ -279,7 +281,7 @@ export default [
       await cast.wait(550);
       cast.marker('Set the delimiter to a semicolon.');
       await cast.zoomTo({ x: 585, y: 170 }, { ...camera, scale: 1.88, follow: 'off' });
-      await cast.select(delimiter, ';', { duration: 740 });
+      await chooseOption(cast, delimiter, ';');
       await cast.moveTo({ x: 355, y: 184 }, { duration: 400 });
       assert.equal(await delimiter.inputValue(), ';');
       const grid = dock(page).locator('canvas:visible').first();

@@ -2,6 +2,7 @@
 import { strict as assert } from 'node:assert';
 import type { Page } from 'playwright';
 import { type Scene, camera } from '../common.ts';
+import { chooseOption } from '../native.ts';
 
 const file = (page: Page, name: string) =>
   page.locator('.jp-DirListing-itemText').filter({ hasText: name });
@@ -174,13 +175,14 @@ export default [
   {
     name: 'browser-context-menu',
     title: 'Use Shift and right-click for the browser menu',
+    desktop: true,
     setup: openCode,
     async run(cast) {
       const { page } = cast;
       const tab = codeTab(page);
-      const position = { x: 0.29, y: 0.5 };
+      const position = { x: 0.62, y: 0.72 };
       cast.marker('Right-click the tab for JupyterLab’s menu.');
-      await cast.zoomTo({ x: 710, y: 206 }, { ...camera, scale: 1.67, follow: 'off' });
+      await cast.zoomTo({ x: 810, y: 212 }, { ...camera, scale: 1.52, follow: 'off' });
       await cast.rightClick(tab, { position, duration: 620 });
       const hint = item(page, 'Shift+Right Click for Browser Menu');
       await hint.waitFor();
@@ -191,8 +193,7 @@ export default [
       await hint.waitFor({ state: 'hidden' });
       cast.marker('Hold Shift and right-click the same tab.');
       await cast.caption('Hold **Shift** and right-click', { duration: 2110 });
-      await cast.wait(670);
-      // The unhandled event is observable even though the OS menu is outside the viewport.
+      await cast.wait(1020);
       const [native] = await Promise.all([
         page.evaluate(() => new Promise<boolean>(resolve => {
           document.addEventListener('contextmenu', event => {
@@ -204,10 +205,10 @@ export default [
       ]);
       assert(native, 'Expected a Shift+right-click without a JupyterLab override');
       assert.equal(await page.locator('.lm-Menu:visible').count(), 0);
-      await cast.wait(820);
-      cast.marker('The browser opens its menu outside the recorded page.');
-      await cast.caption('Browser menus open outside the recorded page.', { duration: 2100, wait: true });
+      cast.marker('The browser opens its own menu.');
+      await cast.wait(2100);
       await cast.zoomOut({ ...camera, wait: true });
+      await cast.wait(500);
     }
   },
   {
@@ -250,6 +251,7 @@ export default [
   {
     name: 'editor-keybinding',
     title: 'Assign a shortcut to a text editor command',
+    desktop: true,
     async setup(page) {
       await openCode(page);
       await sidebar(page).click();
@@ -265,8 +267,12 @@ export default [
       await cast.click(page.getByRole('button', { name: 'Add shortcut', exact: true }), { duration: 680 });
       const row = page.locator('.jp-Shortcuts-Row-newShortcut');
       const command = 'fileeditor:toggle-current-line-numbers';
-      cast.marker('Select Show Line Numbers for the file editor and add a key binding.');
-      await cast.select(row.locator('select'), command, { duration: 840 });
+      cast.marker('Search for Show Line Numbers.');
+      await cast.click(page.locator('input[placeholder="Search…"]'), { duration: 540 });
+      await cast.type('Show Line Numbers');
+      await cast.wait(500);
+      cast.marker('Choose the second fileeditor entry for the current file and add a key binding.');
+      await chooseOption(cast, row.locator('select'), command);
       await cast.wait(420);
       const addKey = row.getByRole('button', { name: 'Add keybinding' });
       await cast.hover(addKey, { duration: 440, hold: 290 });

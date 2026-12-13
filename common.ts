@@ -1,9 +1,11 @@
 import { defineScreencast, type Cast } from 'autokast';
 import type { Page } from 'playwright';
+import { alignDesktop, runDesktop } from './native.ts';
 
 export interface Scene {
   name: string;
   title: string;
+  desktop?: boolean;
   start?: { x: number; y: number };
   setup?(page: Page): Promise<void>;
   run(cast: Cast): Promise<void>;
@@ -14,15 +16,20 @@ export const camera = { duration: 450, easing: 'smooth' } as const;
 const viewport = { width: 1280, height: 720 };
 
 export function screencast(scene: Scene) {
-  // Chromium's headless shell lacks a PDF viewer. Full Chromium uses real time.
-  const pdf = scene.name === 'view-pdf';
-  const browserPath = pdf ? process.env.PDF_CHROMIUM || '/usr/bin/chromium' : undefined;
+  // Native controls and the built-in PDF viewer require full Chromium.
+  const desktop = scene.desktop;
+  const full = desktop || scene.name === 'view-pdf';
+  const browserPath = full ? process.env.PDF_CHROMIUM || '/usr/bin/chromium' : undefined;
   return defineScreencast({
     name: scene.name,
     url: process.env.LAB_URL,
     viewport, deviceScaleFactor: 2, colorScheme: 'light',
-    browser: { executablePath: browserPath, contextOptions: { locale: 'en-US', timezoneId: 'UTC' } },
-    capture: { mode: pdf ? 'realtime' : 'frame-perfect', fps: 30, format: 'png' },
+    browser: {
+      executablePath: browserPath, headless: !desktop,
+      args: desktop ? ['--force-device-scale-factor=2', '--gtk-version=3', '--ozone-platform=x11'] : undefined,
+      contextOptions: { locale: 'en-US', timezoneId: 'UTC' }
+    },
+    capture: { mode: full ? 'realtime' : 'frame-perfect', fps: 30, format: 'png' },
     cursor: { start: scene.start ?? { x: 550, y: 440 }, speed: 1.15, curvature: 0.12 },
     pacing: { startDelay: 450, afterClick: 200, beforeClick: 100, endDelay: 1000 },
     typing: { delay: 65, variance: 0.2 },
@@ -40,7 +47,8 @@ export function screencast(scene: Scene) {
       await page.locator('#jupyterlab-splash').waitFor({ state: 'detached' });
       await page.evaluate(() => document.fonts.ready);
       await scene.setup?.(page);
+      if (desktop) await alignDesktop(page);
     },
-    run: scene.run
+    run: desktop ? cast => runDesktop(cast, scene.run) : scene.run
   });
 }

@@ -130,9 +130,15 @@ def record(scene, destination):
     print(f"Starting {name}", flush=True)
     with laboratory(group) as url:
         cmd = CLI + ["record", "entry.ts", "--session", str(session), "--no-render"]
-        if draft:
+        if draft and not scene.get("desktop"):
             cmd += ["--set", "capture.mode=realtime", "--set", "deviceScaleFactor=1"]
-        subprocess.run(cmd, check=True, env=dict(os.environ, LAB_URL=url, SCENE_NAME=name, SCENE_GROUP=group))
+        env = dict(os.environ, LAB_URL=url, SCENE_NAME=name, SCENE_GROUP=group)
+        if scene.get("desktop"):
+            from native import record_desktop
+
+            record_desktop(cmd, session, env)
+        else:
+            subprocess.run(cmd, check=True, env=env)
     if draft:
         print(f"Draft ready in {session}", flush=True)
     else:

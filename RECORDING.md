@@ -15,6 +15,13 @@ export PDF_CHROMIUM="$(node -p "require('playwright').chromium.executablePath()"
 npm run check
 ```
 
+Scenes marked `desktop: true` use `xvfb`, `xauth`, `xdotool`, `xfwm4` and
+`dbus-daemon`. Their native menus and file picker appear outside the page
+that Playwright records. [The desktop recorder](native.py) captures a
+temporary Linux display at 2× and keeps Autokast's timing, cursor and zoom.
+Use this only for interactions that need browser windows. Start the scene
+with a marker so the desktop frames line up with the recording.
+
 ## Update a demo
 
 ```sh
@@ -34,7 +41,8 @@ open a terminal. Keep raw sessions out of Git because they can contain tokens.
 
 For a new demo, follow [open-file](scenes/files.ts). Give the scene a stable
 name and a title. Use `setup` for preparation and `run` for the recorded
-actions. Write at least two `cast.marker(...)` instructions in time order.
+actions. Keep the interaction continuous so viewers can follow each step.
+Write at least two `cast.marker(...)` instructions in time order.
 They become the captions. Shared cursor, zoom and keyboard settings live in
 [common.ts](common.ts).
 

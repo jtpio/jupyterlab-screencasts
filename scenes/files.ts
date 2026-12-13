@@ -2,6 +2,7 @@ import { strict as assert } from 'node:assert';
 import { readFile } from 'node:fs/promises';
 import type { Page } from 'playwright';
 import { type Scene, camera } from '../common.ts';
+import { xdotool } from '../native.ts';
 
 const row = (page: Page, name: string) =>
   page.locator('.jp-DirListing').getByText(name, { exact: true });
@@ -219,6 +220,7 @@ export default [
   },
   {
     name: 'upload-file', title: 'Upload a file from your computer',
+    desktop: true,
     setup: showReadme,
     async run(cast) {
       cast.marker('Click Upload Files in the file browser.');
@@ -226,24 +228,29 @@ export default [
       const upload = page.getByRole('button', { name: 'Upload Files', exact: true });
       const name = 'may.csv';
       assert.equal(await row(page, name).count(), 0);
-      await cast.zoomTo(upload, focus);
-      await cast.hover(upload, { duration: 740, hold: 700 });
-      cast.marker('Choose may.csv.');
-      const [chooser] = await Promise.all([
-        page.waitForEvent('filechooser'),
-        cast.click(upload, { afterClick: 450 })
-      ]);
-      await chooser.setFiles({
-        name, mimeType: 'text/csv',
-        buffer: Buffer.from('station,water_c,sky\nPort Townsend,12,Clear\nNewport,13,Cloudy\nMonterey,16,Clear\n')
-      });
+      await cast.zoomTo(upload, { ...focus, scale: 1.33 });
+      await cast.hover(upload, { duration: 760, hold: 650 });
+      await cast.zoomOut(finish);
+      await cast.click(upload, { afterClick: 0 });
+      xdotool('search', '--sync', '--onlyvisible', '--name', '^Open Files?$');
+      cast.marker('Press the down arrow to select may.csv.');
+      await cast.wait(920);
+      xdotool('key', 'Home', 'Down');
+      await cast.wait(1250);
+      cast.marker('Click Open to upload the file.');
+      await cast.moveTo({ x: 1010, y: 590 }, { duration: 1120 });
+      xdotool('mousemove', '2020', '1180');
+      await cast.wait(550);
+      xdotool('click', '1');
       const file = row(page, name);
       await file.waitFor();
       await active(page, name).waitFor();
-      cast.marker('The uploaded file appears in the current folder.');
+      await dock(page).locator('canvas:visible').first().waitFor();
+      cast.marker('The file appears in the current folder and opens in a new tab.');
+      await cast.zoomTo(file, { ...focus, scale: 1.35, wait: true });
       await cast.spotlight(file, reveal);
       await cast.zoomOut(finish);
-      await cast.wait(450);
+      await cast.wait(550);
     }
   },
   {

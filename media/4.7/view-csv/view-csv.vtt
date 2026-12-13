@@ -1,10 +1,10 @@
 WEBVTT
 
-00:00:00.000 --> 00:00:03.433
+00:00:00.000 --> 00:00:03.766
 Double-click trees.csv to open the data grid.
 
-00:00:03.433 --> 00:00:05.733
+00:00:03.766 --> 00:00:08.506
 Set the delimiter to a semicolon.
 
-00:00:05.733 --> 00:00:08.533
+00:00:08.506 --> 00:00:11.300
 The grid now shows each field in its own column.

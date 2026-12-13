@@ -1,13 +1,13 @@
 WEBVTT
 
-00:00:00.000 --> 00:00:02.233
+00:00:00.000 --> 00:00:02.156
 Right-click the tab for JupyterLab’s menu.
 
-00:00:02.233 --> 00:00:03.933
+00:00:02.156 --> 00:00:03.776
 The last line shows a shortcut.
 
-00:00:03.933 --> 00:00:06.033
+00:00:03.776 --> 00:00:05.207
 Hold Shift and right-click the same tab.
 
-00:00:06.033 --> 00:00:09.567
-The browser opens its menu outside the recorded page.
+00:00:05.207 --> 00:00:09.267
+The browser opens its own menu.

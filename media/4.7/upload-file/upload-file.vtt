@@ -1,10 +1,13 @@
 WEBVTT
 
-00:00:00.000 --> 00:00:02.133
+00:00:00.000 --> 00:00:03.346
 Click Upload Files in the file browser.
 
-00:00:02.133 --> 00:00:03.267
-Choose may.csv.
+00:00:03.346 --> 00:00:05.549
+Press the down arrow to select may.csv.
 
-00:00:03.267 --> 00:00:06.233
-The uploaded file appears in the current folder.
+00:00:05.549 --> 00:00:07.775
+Click Open to upload the file.
+
+00:00:07.775 --> 00:00:11.367
+The file appears in the current folder and opens in a new tab.
